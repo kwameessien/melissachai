@@ -15,6 +15,22 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type ImageWithAlt = {
+  _type: "imageWithAlt";
+  asset?: SanityImageAssetReference;
+  media?: unknown;
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt?: string;
+};
+
 export type Page = {
   _id: string;
   _type: "page";
@@ -47,6 +63,93 @@ export type Slug = {
   _type: "slug";
   current?: string;
   source?: string;
+};
+
+export type Project = {
+  _id: string;
+  _type: "project";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  order?: number;
+  roles?: string;
+  colour?:
+    | "#e6ded0"
+    | "#989075"
+    | "#d88f94"
+    | "#4d3637"
+    | "#a9b1b8"
+    | "#75693f"
+    | "#cdb49e"
+    | "#745152"
+    | "#5b5231";
+  tone?: "dark" | "light";
+  cover?: ImageWithAlt;
+  tags?: Array<string>;
+  description?: string;
+  credits?: Array<{
+    role?: string;
+    name?: string;
+    _type: "credit";
+    _key: string;
+  }>;
+  gallery?: Array<
+    {
+      _key: string;
+    } & ImageWithAlt
+  >;
+  caption?: string;
+  subProjectsLabel?: string;
+  subProjects?: Array<{
+    title?: string;
+    colour?:
+      | "#e6ded0"
+      | "#989075"
+      | "#d88f94"
+      | "#4d3637"
+      | "#a9b1b8"
+      | "#75693f"
+      | "#cdb49e"
+      | "#745152"
+      | "#5b5231";
+    tone?: "dark" | "light";
+    image?: ImageWithAlt;
+    _type: "subProject";
+    _key: string;
+  }>;
+};
+
+export type About = {
+  _id: string;
+  _type: "about";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  bio?: string;
+  portrait?: ImageWithAlt;
+  specialties?: Array<string>;
+  interests?: Array<string>;
+  email?: string;
+  instagramHandle?: string;
+  instagramUrl?: string;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
 };
 
 export type SiteSettings = {
@@ -135,22 +238,6 @@ export type SanityImageMetadata = {
   isOpaque?: boolean;
 };
 
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
 export type SanityFileAsset = {
   _id: string;
   _type: "sanity.fileAsset";
@@ -211,8 +298,14 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | SanityImageAssetReference
+  | ImageWithAlt
   | Page
   | Slug
+  | Project
+  | About
+  | SanityImageCrop
+  | SanityImageHotspot
   | SiteSettings
   | SanityReleaseMetadata
   | SystemRelease
@@ -220,8 +313,6 @@ export type AllSanitySchemaTypes =
   | SanityImagePalette
   | SanityImageDimensions
   | SanityImageMetadata
-  | SanityImageHotspot
-  | SanityImageCrop
   | SanityFileAsset
   | SanityAssetSourceData
   | SanityImageAsset
@@ -280,12 +371,110 @@ export type PAGE_QUERY_RESULT = {
   }> | null;
 } | null;
 
+// Source: ../ui/src/sanity/queries.ts
+// Variable: PROJECTS_QUERY
+// Query: *[_type == "project" && defined(slug.current)] | order(order asc){    _id,    title,    "slug": slug.current,    roles,    tags,    colour,    tone,    description,    caption,    credits[]{role, name},    "cover": cover{      alt,      hotspot,      "src": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    "gallery": gallery[]{      alt,      hotspot,      "src": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    subProjectsLabel,    "subProjects": subProjects[]{      title,      colour,      tone,      "image": image{        alt,        hotspot,        "src": asset->url,        "width": asset->metadata.dimensions.width,        "height": asset->metadata.dimensions.height      }    }  }
+export type PROJECTS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: string;
+  roles: string | null;
+  tags: Array<string> | null;
+  colour:
+    | "#4d3637"
+    | "#5b5231"
+    | "#745152"
+    | "#75693f"
+    | "#989075"
+    | "#a9b1b8"
+    | "#cdb49e"
+    | "#d88f94"
+    | "#e6ded0"
+    | null;
+  tone: "dark" | "light" | null;
+  description: string | null;
+  caption: string | null;
+  credits: Array<{
+    role: string | null;
+    name: string | null;
+  }> | null;
+  cover: {
+    alt: string | null;
+    hotspot: SanityImageHotspot | null;
+    src: string | null;
+    width: number | null;
+    height: number | null;
+  } | null;
+  gallery: Array<{
+    alt: string | null;
+    hotspot: SanityImageHotspot | null;
+    src: string | null;
+    width: number | null;
+    height: number | null;
+  }> | null;
+  subProjectsLabel: string | null;
+  subProjects: Array<{
+    title: string | null;
+    colour:
+      | "#4d3637"
+      | "#5b5231"
+      | "#745152"
+      | "#75693f"
+      | "#989075"
+      | "#a9b1b8"
+      | "#cdb49e"
+      | "#d88f94"
+      | "#e6ded0"
+      | null;
+    tone: "dark" | "light" | null;
+    image: {
+      alt: string | null;
+      hotspot: SanityImageHotspot | null;
+      src: string | null;
+      width: number | null;
+      height: number | null;
+    } | null;
+  }> | null;
+}>;
+
+// Source: ../ui/src/sanity/queries.ts
+// Variable: ABOUT_QUERY
+// Query: *[_id == "about"][0]{    bio,    specialties,    interests,    email,    instagramHandle,    instagramUrl,    "portrait": portrait{      alt,      hotspot,      "src": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    }  }
+export type ABOUT_QUERY_RESULT =
+  | {
+      bio: null;
+      specialties: null;
+      interests: null;
+      email: null;
+      instagramHandle: null;
+      instagramUrl: null;
+      portrait: null;
+    }
+  | {
+      bio: string | null;
+      specialties: Array<string> | null;
+      interests: Array<string> | null;
+      email: string | null;
+      instagramHandle: string | null;
+      instagramUrl: string | null;
+      portrait: {
+        alt: string | null;
+        hotspot: SanityImageHotspot | null;
+        src: string | null;
+        width: number | null;
+        height: number | null;
+      } | null;
+    }
+  | null;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '\n  *[_id == "siteSettings"][0]{\n    title,\n    tagline\n  }\n': SITE_SETTINGS_QUERY_RESULT;
     '\n  *[_type == "page" && defined(slug.current)] | order(title asc){\n    _id,\n    title,\n    "slug": slug.current\n  }\n': PAGES_QUERY_RESULT;
     '\n  *[_type == "page" && slug.current == $slug][0]{\n    _id,\n    title,\n    body\n  }\n': PAGE_QUERY_RESULT;
+    '\n  *[_type == "project" && defined(slug.current)] | order(order asc){\n    _id,\n    title,\n    "slug": slug.current,\n    roles,\n    tags,\n    colour,\n    tone,\n    description,\n    caption,\n    credits[]{role, name},\n    "cover": cover{\n      alt,\n      hotspot,\n      "src": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    "gallery": gallery[]{\n      alt,\n      hotspot,\n      "src": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    subProjectsLabel,\n    "subProjects": subProjects[]{\n      title,\n      colour,\n      tone,\n      "image": image{\n        alt,\n        hotspot,\n        "src": asset->url,\n        "width": asset->metadata.dimensions.width,\n        "height": asset->metadata.dimensions.height\n      }\n    }\n  }\n': PROJECTS_QUERY_RESULT;
+    '\n  *[_id == "about"][0]{\n    bio,\n    specialties,\n    interests,\n    email,\n    instagramHandle,\n    instagramUrl,\n    "portrait": portrait{\n      alt,\n      hotspot,\n      "src": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    }\n  }\n': ABOUT_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

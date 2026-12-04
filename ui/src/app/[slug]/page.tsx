@@ -7,7 +7,7 @@ import {PAGE_QUERY} from "@/sanity/queries";
 
 export default function Page({params}: PageProps<"/[slug]">) {
   return (
-    <Suspense fallback={<p className="px-6 py-24">Loading…</p>}>
+    <Suspense fallback={<p className="cms-page">Loading…</p>}>
       <PageContent params={params} />
     </Suspense>
   );
@@ -37,10 +37,10 @@ async function CachedPage({slug, perspective, variant, stega}: {slug: string} & 
   if (!page) notFound();
 
   return (
-    <article className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 py-24">
-      <h1 className="text-4xl font-semibold tracking-tight">{page.title}</h1>
+    <article className="cms-page">
+      <h1>{page.title}</h1>
       {page.body ? (
-        <div className="flex flex-col gap-4 text-lg leading-8">
+        <div className="flex flex-col gap-4">
           <PortableText value={page.body} />
         </div>
       ) : null}

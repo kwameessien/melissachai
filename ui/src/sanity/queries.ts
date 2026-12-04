@@ -22,3 +22,63 @@ export const PAGE_QUERY = defineQuery(`
     body
   }
 `);
+
+export const PROJECTS_QUERY = defineQuery(`
+  *[_type == "project" && defined(slug.current)] | order(order asc){
+    _id,
+    title,
+    "slug": slug.current,
+    roles,
+    tags,
+    colour,
+    tone,
+    description,
+    caption,
+    credits[]{role, name},
+    "cover": cover{
+      alt,
+      hotspot,
+      "src": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    },
+    "gallery": gallery[]{
+      alt,
+      hotspot,
+      "src": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    },
+    subProjectsLabel,
+    "subProjects": subProjects[]{
+      title,
+      colour,
+      tone,
+      "image": image{
+        alt,
+        hotspot,
+        "src": asset->url,
+        "width": asset->metadata.dimensions.width,
+        "height": asset->metadata.dimensions.height
+      }
+    }
+  }
+`);
+
+export const ABOUT_QUERY = defineQuery(`
+  *[_id == "about"][0]{
+    bio,
+    specialties,
+    interests,
+    email,
+    instagramHandle,
+    instagramUrl,
+    "portrait": portrait{
+      alt,
+      hotspot,
+      "src": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    }
+  }
+`);

@@ -16,4 +16,10 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
   },
+
+  document: {
+    // About and Site settings are single documents, so hide them from "Create new".
+    newDocumentOptions: (prev) =>
+      prev.filter((item) => !['about', 'siteSettings'].includes(item.templateId)),
+  },
 })
