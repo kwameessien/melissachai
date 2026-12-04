@@ -6,6 +6,8 @@ export default defineCliConfig({
     dataset: 'production',
   },
   deployment: {
+    // Hosted at https://melissachai.sanity.studio
+    appId: 'a95hoxesul8nzz06o33km5v8',
     autoUpdates: true,
   },
   typegen: {
