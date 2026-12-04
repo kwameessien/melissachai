@@ -30,3 +30,5 @@
 
 # TypeGen extract
 schema.json
+.vercel
+.env*
