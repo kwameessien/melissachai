@@ -181,6 +181,13 @@ export const seedProjects: Project[] = [
     tone: "dark",
     cover: hanvoice,
     gallery: hanvoiceGallery,
+    description: [
+      "HanVoice, a Canadian human rights charity, featured an immersive exhibit to share powerful stories from North Korean millennials about their daily lives in markets. “The People’s Museum of North Korea” included a gallery and informational hall, a traditional North Korean marketplace, and gift shop. The museum raises money for HanVoice’s historic resettlement program, which allows Canadians to privately sponsor and resettle North Korean refugees in Canada.",
+    ],
+    credits: [
+      {role: "Agency", name: "Arena"},
+      {role: "Production", name: "Liam Wilkings + Melissa Chai"},
+    ],
   },
   {
     slug: "rurubaked",
@@ -249,6 +256,14 @@ export const seedProjects: Project[] = [
     tone: "dark",
     cover: etsy,
     gallery: etsyGallery,
+    description: [
+      "Canadian lead for media events and experiences including seasonal showrooms, trends presentations, influencer experiences and campaign driven events from start to finish.",
+    ],
+    credits: [
+      {role: "Event Design + Production", name: "Melissa Chai"},
+      {role: "Photographers", name: "Allison Kuhl, Paolo Azarraga, Melissa Chai"},
+      {role: "Videographers", name: "Jeremy Lee, Kyle Hay, Adam Madryzck"},
+    ],
   },
   {
     slug: "haven",
