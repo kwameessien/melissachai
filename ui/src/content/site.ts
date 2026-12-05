@@ -176,7 +176,7 @@ export const seedProjects: Project[] = [
     slug: "hanvoice",
     title: "Hanvoice",
     roles: "Production Design",
-    tags: ["Production Design", "Art Direction", "Prop Stylist"],
+    tags: ["Production Design", "Art Direction"],
     colour: palette.sage,
     tone: "dark",
     cover: hanvoice,
