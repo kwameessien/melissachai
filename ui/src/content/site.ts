@@ -162,8 +162,8 @@ export const seedProjects: Project[] = [
     gallery: copsGallery,
     caption: "Soho House rooftop, DUMBO",
     description: [
-      "A week of pop-ups in New York for a Toronto donut shop. The brief was a functional, transportable table built around the slogan “Art Worth Eating” — flat-packed and flown from Toronto to NYC.",
-      "The series opened with a full takeover of the Soho House rooftop in DUMBO. Each activation after that took a new shape: a gallery, oversized “eat cops” letters, and donuts everywhere.",
+      "Toronto based donut shop, COPS, ran a week-long series of “cop-ups” in New York. The task was to create a functional, transportable table built around the brand’s slogan, “Art Worth Eating”. The set-up was flat packed and flown from Toronto to NYC in order to pop-up in various areas of the city.",
+      "The kick-off of events was a full COPS takeover at the SOHO HOUSE rooftop in DUMBO. Each activation varied, however, featured multiple immersive experiences including a gallery, oversized “eat cops” letters and donuts, of course.",
     ],
     credits: [
       {role: "Creative Direction", name: "Melissa Chai"},
