@@ -1,7 +1,7 @@
 import type {Metadata} from "next";
 import Image from "next/image";
 import {notFound} from "next/navigation";
-import {Suspense} from "react";
+import {Suspense, type CSSProperties} from "react";
 import {PrevNext} from "@/components/prev-next";
 import {getProject, getProjects} from "@/content/data";
 import {focus, type Img} from "@/content/site";
@@ -58,7 +58,7 @@ async function ProjectContent({slug}: {slug: string}) {
       {project.subProjects ? (
         <section className="bands" aria-label={project.subProjects.label}>
           <p className="eyebrow bands__label">{project.subProjects.label}</p>
-          <ul>
+          <ul className="bands__list" style={{"--bands": project.subProjects.items.length} as CSSProperties}>
             {project.subProjects.items.map((s, i) => (
               <li key={`${s.title}-${i}`} className="band" data-tone={s.tone} tabIndex={0}>
                 <Image src={s.image.src} alt={s.image.alt} fill sizes="100vw" className="band__img" style={{objectPosition: focus(s.image)}} />

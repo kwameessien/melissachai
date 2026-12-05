@@ -423,21 +423,38 @@ a {
   opacity: 0.6;
 }
 
-/* Sub-project bands (Haven) */
+/* Sub-project bands (Ruru Baked, Wwake, Haven, Branded Content) */
 .bands {
   padding-top: 0;
 }
 .bands__label {
   padding: 0 var(--gutter) 24px;
 }
+/* The list keeps its height; the hovered band opens and the others squash into thin strips. */
+.bands__list {
+  --band-h: 150px;
+  display: flex;
+  flex-direction: column;
+  /* At least three bands tall, so two-band projects still open far enough to show the photo. */
+  height: calc(max(var(--bands), 3) * var(--band-h));
+}
 .band {
   position: relative;
   display: flex;
   align-items: center;
   gap: 32px;
-  height: 150px;
+  flex: 1 1 0;
+  min-height: 0;
   padding: 0 var(--gutter);
   overflow: hidden;
+  transition: flex-grow 700ms var(--ease);
+}
+.band:hover,
+.band:focus-visible {
+  flex-grow: 5;
+}
+.bands__list:has(.band:hover, .band:focus-visible) .band:not(:hover, :focus-visible) .band__title {
+  font-size: 26px;
 }
 .band__img {
   object-fit: cover;
@@ -468,6 +485,8 @@ a {
 .band__title {
   font-size: 52px;
   font-weight: 300;
+  white-space: nowrap;
+  transition: font-size 700ms var(--ease);
 }
 .band[data-tone="dark"] {
   color: var(--ink);
@@ -492,11 +511,35 @@ a {
   font-style: italic;
 }
 
+/* Touch screens: a tapped band takes focus, so treat focus like hover there. */
+@media (hover: none) {
+  .band:focus {
+    flex-grow: 5;
+    color: var(--paper);
+  }
+  .band:focus .band__colour {
+    opacity: 0;
+  }
+  .band:focus .band__shade {
+    opacity: 1;
+  }
+  .band:focus .band__title {
+    font-style: italic;
+  }
+  .bands__list:has(.band:focus) .band:not(:focus) .band__title {
+    font-size: 18px;
+  }
+}
+
 /* Previous / next */
 .prev-next {
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin-top: 140px;
+}
+/* After sub-project bands, Previous / Next sits directly beneath the last band. */
+.bands + .prev-next {
+  margin-top: 0;
 }
 .prev-next__panel {
   position: relative;
@@ -783,9 +826,14 @@ a {
   .gallery__item:nth-child(even) {
     margin-top: 0;
   }
+  .bands__list {
+    --band-h: 96px;
+  }
   .band {
-    height: 96px;
     gap: 12px;
+  }
+  .bands__list:has(.band:hover, .band:focus-visible) .band:not(:hover, :focus-visible) .band__title {
+    font-size: 18px;
   }
   .band__num {
     font-size: 10px;
