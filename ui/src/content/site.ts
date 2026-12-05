@@ -465,7 +465,7 @@ export type About = {
 };
 
 export const seedAbout: About = {
-  bio: "An experienced creative with 11 years in marketing. My passion for the unconventional is reflected through bringing imaginary worlds to reality — orchestrating memorable events, navigating collaborations, designing spaces and sharing brand stories.",
+  bio: "An experienced creative with 11 years in marketing. My passion for the unconventional is reflected through bringing imaginary worlds to reality by orchestrating memorable events, navigating collaborations, designing spaces and sharing brand stories.",
   specialties: [
     "Creative Direction",
     "Production",
