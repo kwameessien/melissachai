@@ -202,26 +202,56 @@ a {
   display: none;
 }
 
-/* Hovering anywhere in the row lifts every colour; only the photographs remain. */
-.veil[data-active="true"] .veil__colour {
+/* The hovered panel lifts its colour to show its photograph; the others keep theirs. */
+.veil__panel[data-current="true"] .veil__colour {
   opacity: 0;
 }
-.veil[data-active="true"] .veil__shade {
+.veil__panel[data-current="true"] .veil__shade {
   opacity: 1;
 }
-.veil[data-active="true"] .veil__panel {
+.veil__panel[data-current="true"] {
   color: var(--paper);
 }
-.veil[data-active="true"] .veil__img {
+.veil__panel[data-current="true"] .veil__img {
   transform: scale(1);
 }
-.veil__panel[data-current="true"] .veil__caption {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 5px 8px 6px;
-  left: 8px;
-  right: auto;
-  bottom: 16px;
+
+/* Desktop: the hovered panel opens to a third of the row and the rest squash into strips,
+   their captions turned sideways like labels on file spines. */
+@media (min-width: 761px) {
+  .veil {
+    display: flex;
+  }
+  .veil__panel {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: flex-grow 700ms var(--ease);
+  }
+  .veil[data-active="true"] .veil__panel[data-current="true"] {
+    flex-grow: 4;
+  }
+  .veil__caption {
+    animation: veil-caption-flat 500ms var(--ease) 150ms both;
+  }
+  .veil[data-active="true"] .veil__panel:not([data-current="true"]) .veil__caption {
+    right: auto;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    gap: 4px;
+    animation-name: veil-caption-spine;
+  }
+}
+/* Two names with the same frames, so the fade restarts whenever a caption changes direction. */
+@keyframes veil-caption-flat {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes veil-caption-spine {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ---------- About ---------- */
@@ -794,5 +824,7 @@ a {
   *::before,
   *::after {
     transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
   }
 }

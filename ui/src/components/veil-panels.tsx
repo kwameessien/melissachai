@@ -7,8 +7,8 @@ import {useState} from "react";
 import {focus, type Project} from "@/content/site";
 
 /**
- * Home hero: one colour panel per project. On hover every colour lifts and only the
- * photographs remain. On touch screens the first tap reveals a project, the second opens it.
+ * Home hero: one colour panel per project. On hover that panel opens to show its photograph
+ * while the others squash into strips. On touch screens the first tap reveals a project, the second opens it.
  */
 export function VeilPanels({projects}: {projects: Project[]}) {
   const [current, setCurrent] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function VeilPanels({projects}: {projects: Project[]}) {
               src={p.cover.src}
               alt={p.cover.alt}
               fill
-              sizes="(max-width: 760px) 100vw, 12vw"
+              sizes="(max-width: 760px) 100vw, 50vw"
               className="veil__img"
               style={{objectPosition: focus(p.cover)}}
               loading={i < 3 ? "eager" : "lazy"}
