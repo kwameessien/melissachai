@@ -21,6 +21,32 @@ const toneField = defineField({
   validation: (rule) => rule.required(),
 })
 
+const creditsField = defineField({
+  name: 'credits',
+  title: 'Credits',
+  type: 'array',
+  of: [
+    defineArrayMember({
+      type: 'object',
+      name: 'credit',
+      fields: [
+        defineField({name: 'role', title: 'Role', type: 'string', validation: (r) => r.required()}),
+        defineField({name: 'name', title: 'Name', type: 'string', validation: (r) => r.required()}),
+      ],
+      preview: {select: {title: 'name', subtitle: 'role'}},
+    }),
+  ],
+})
+
+const galleryField = defineField({
+  name: 'gallery',
+  title: 'Gallery',
+  type: 'array',
+  description: 'Portrait photos sit side by side; landscape photos span the full width.',
+  of: [defineArrayMember({type: 'imageWithAlt'})],
+  options: {layout: 'grid'},
+})
+
 export const project = defineType({
   name: 'project',
   title: 'Project',
@@ -86,32 +112,8 @@ export const project = defineType({
       rows: 8,
       description: 'Leave a blank line between paragraphs.',
     }),
-    defineField({
-      name: 'credits',
-      title: 'Credits',
-      type: 'array',
-      group: 'page',
-      of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'credit',
-          fields: [
-            defineField({name: 'role', title: 'Role', type: 'string', validation: (r) => r.required()}),
-            defineField({name: 'name', title: 'Name', type: 'string', validation: (r) => r.required()}),
-          ],
-          preview: {select: {title: 'name', subtitle: 'role'}},
-        }),
-      ],
-    }),
-    defineField({
-      name: 'gallery',
-      title: 'Gallery',
-      type: 'array',
-      group: 'page',
-      description: 'Portrait photos sit side by side; landscape photos span the full width.',
-      of: [defineArrayMember({type: 'imageWithAlt'})],
-      options: {layout: 'grid'},
-    }),
+    {...creditsField, group: 'page'},
+    {...galleryField, group: 'page'},
     defineField({
       name: 'caption',
       title: 'Gallery caption',
@@ -132,7 +134,7 @@ export const project = defineType({
       type: 'array',
       group: 'page',
       description:
-        'Optional. When filled in, the page shows these as colour bands instead of a single cover photo.',
+        'Optional. When filled in, the page shows these as colour bands instead of a single cover photo. A sub-project with a slug and gallery gets its own page, and its band links there.',
       of: [
         defineArrayMember({
           type: 'object',
@@ -143,10 +145,33 @@ export const project = defineType({
             toneField,
             defineField({
               name: 'image',
-              title: 'Photo',
+              title: 'Band photo',
               type: 'imageWithAlt',
               validation: (r) => r.required(),
             }),
+            defineField({
+              name: 'slug',
+              title: 'Slug',
+              type: 'slug',
+              description: 'The end of its page address, e.g. kapital for /work/haven/kapital.',
+              options: {source: (_doc, {parent}) => (parent as {title?: string})?.title ?? ''},
+            }),
+            defineField({
+              name: 'tags',
+              title: 'Tags',
+              type: 'array',
+              description: 'Listed beside the title on its page. Leave empty to use the project’s tags.',
+              of: [defineArrayMember({type: 'string'})],
+            }),
+            defineField({
+              name: 'description',
+              title: 'Description',
+              type: 'text',
+              rows: 6,
+              description: 'Leave a blank line between paragraphs.',
+            }),
+            creditsField,
+            galleryField,
           ],
           preview: {select: {title: 'title', media: 'image'}},
         }),

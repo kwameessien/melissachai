@@ -10,7 +10,7 @@
 import {createReadStream} from 'node:fs'
 import {basename, resolve} from 'node:path'
 import {getCliClient} from 'sanity/cli'
-import {seedAbout, seedProjects, type Img} from '../../ui/src/content/site'
+import {seedAbout, seedProjects, type Img, type SubProject} from '../../ui/src/content/site'
 
 const client = getCliClient({apiVersion: '2026-12-04'})
 const publicDir = resolve(import.meta.dirname, '../../ui/public')
@@ -21,7 +21,8 @@ async function imageField(img: Img) {
   let assetId = uploaded.get(img.src)
   if (!assetId) {
     const asset = await client.assets.upload('image', createReadStream(resolve(publicDir, `.${img.src}`)), {
-      filename: basename(img.src),
+      // Sub-project photos are numbered per folder (haven/kapital/04.jpg), so name them by path.
+      filename: img.src.replace(/^\/images\/work\//, '').replace(/\//g, '-') || basename(img.src),
     })
     assetId = asset._id
     uploaded.set(img.src, assetId)
@@ -35,6 +36,33 @@ async function imageField(img: Img) {
 }
 
 const key = (prefix: string, i: number) => `${prefix}${i}`
+
+/** Uploads one photo at a time: Sanity refuses too many uploads in flight at once. */
+async function galleryField(images: Img[]) {
+  const items = []
+  for (const [i, g] of images.entries()) items.push({_key: key('img', i), ...(await imageField(g))})
+  return items
+}
+
+async function subProjectsField(items: SubProject[]) {
+  const out = []
+  for (const [j, s] of items.entries()) {
+    out.push({
+      _key: key('sub', j),
+      _type: 'subProject',
+      title: s.title,
+      slug: s.slug ? {_type: 'slug', current: s.slug} : undefined,
+      colour: s.colour,
+      tone: s.tone,
+      image: await imageField(s.image),
+      tags: s.tags,
+      description: s.description?.join('\n\n'),
+      credits: s.credits?.map((c, k) => ({_key: key('credit', k), _type: 'credit', ...c})),
+      gallery: s.gallery ? await galleryField(s.gallery) : undefined,
+    })
+  }
+  return out
+}
 
 async function main() {
   const tx = client.transaction()
@@ -54,23 +82,10 @@ async function main() {
       tags: p.tags,
       description: p.description?.join('\n\n'),
       credits: p.credits?.map((c, j) => ({_key: key('credit', j), _type: 'credit', ...c})),
-      gallery: await Promise.all(
-        p.gallery.map(async (g, j) => ({_key: key('img', j), ...(await imageField(g))})),
-      ),
+      gallery: await galleryField(p.gallery),
       caption: p.caption,
       subProjectsLabel: p.subProjects?.label,
-      subProjects: p.subProjects
-        ? await Promise.all(
-            p.subProjects.items.map(async (s, j) => ({
-              _key: key('sub', j),
-              _type: 'subProject',
-              title: s.title,
-              colour: s.colour,
-              tone: s.tone,
-              image: await imageField(s.image),
-            })),
-          )
-        : undefined,
+      subProjects: p.subProjects ? await subProjectsField(p.subProjects.items) : undefined,
     })
   }
 

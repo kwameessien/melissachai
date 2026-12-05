@@ -1,7 +1,17 @@
 import type {ABOUT_QUERY_RESULT, PROJECTS_QUERY_RESULT} from "../../sanity.types";
 import {cachedSanity} from "@/sanity/live";
 import {ABOUT_QUERY, PROJECTS_QUERY} from "@/sanity/queries";
-import {palette, seedAbout, seedProjects, type About, type Img, type Project, type Tone} from "./site";
+import {
+  palette,
+  seedAbout,
+  seedProjects,
+  type About,
+  type Credit,
+  type Img,
+  type Project,
+  type SubProject,
+  type Tone,
+} from "./site";
 
 type SanityImg = {
   alt: string | null;
@@ -25,17 +35,37 @@ function toImg(image: SanityImg, fallbackAlt: string): Img | null {
 
 const tone = (t: string | null): Tone => (t === "light" ? "light" : "dark");
 const nonEmpty = <T,>(list: T[] | null | undefined) => (list && list.length > 0 ? list : undefined);
+const paragraphs = (text: string | null | undefined) =>
+  nonEmpty(
+    text
+      ?.split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean),
+  );
+const toCredits = (list: {role: string | null; name: string | null}[] | null | undefined): Credit[] | undefined =>
+  nonEmpty((list ?? []).flatMap((c) => (c.role && c.name ? [{role: c.role, name: c.name}] : [])));
 
 function toProject(doc: PROJECTS_QUERY_RESULT[number]): Project | null {
   const title = doc.title ?? "";
   const cover = toImg(doc.cover, title);
   if (!title || !cover) return null;
 
-  const subItems = (doc.subProjects ?? []).flatMap((s) => {
+  const subItems = (doc.subProjects ?? []).flatMap((s): SubProject[] => {
     const image = toImg(s.image, s.title ?? title);
-    return s.title && image
-      ? [{title: s.title, colour: s.colour ?? palette.linen, tone: tone(s.tone), image}]
-      : [];
+    if (!s.title || !image) return [];
+    return [
+      {
+        title: s.title,
+        colour: s.colour ?? palette.linen,
+        tone: tone(s.tone),
+        image,
+        slug: s.slug ?? undefined,
+        tags: nonEmpty(s.tags),
+        description: paragraphs(s.description),
+        credits: toCredits(s.credits),
+        gallery: nonEmpty((s.gallery ?? []).flatMap((g) => toImg(g, s.title ?? title) ?? [])),
+      },
+    ];
   });
 
   return {
@@ -47,15 +77,8 @@ function toProject(doc: PROJECTS_QUERY_RESULT[number]): Project | null {
     tone: tone(doc.tone),
     cover,
     gallery: (doc.gallery ?? []).flatMap((g) => toImg(g, title) ?? []),
-    description: nonEmpty(
-      doc.description
-        ?.split(/\n\s*\n/)
-        .map((p) => p.trim())
-        .filter(Boolean),
-    ),
-    credits: nonEmpty(
-      (doc.credits ?? []).flatMap((c) => (c.role && c.name ? [{role: c.role, name: c.name}] : [])),
-    ),
+    description: paragraphs(doc.description),
+    credits: toCredits(doc.credits),
     caption: doc.caption ?? undefined,
     subProjects: subItems.length
       ? {label: doc.subProjectsLabel ?? "Projects", items: subItems}
@@ -81,6 +104,56 @@ export async function getProject(slug: string) {
     total: n,
     prev: projects[(index - 1 + n) % n],
     next: projects[(index + 1) % n],
+  };
+}
+
+/** Where a Previous / Next panel leads. */
+export type Neighbour = {href: string; title: string; colour: string; tone: Tone; image: Img};
+
+export const projectHref = (p: Project) => `/work/${p.slug}`;
+export const subProjectHref = (p: Project, s: SubProject) =>
+  s.slug && s.gallery?.length ? `/work/${p.slug}/${s.slug}` : undefined;
+
+export const projectNeighbour = (p: Project): Neighbour => ({
+  href: projectHref(p),
+  title: p.title,
+  colour: p.colour,
+  tone: p.tone,
+  image: p.cover,
+});
+
+/** The sub-projects of a project that have their own page. */
+export const subPages = (p: Project) =>
+  (p.subProjects?.items ?? []).flatMap((s) => {
+    const href = subProjectHref(p, s);
+    return href ? [{sub: s, href}] : [];
+  });
+
+/**
+ * One sub-project page. Previous / Next walk through its siblings, and the first and last lead back
+ * to the parent project, as on the original site.
+ */
+export async function getSubProject(slug: string, subSlug: string) {
+  const found = await getProject(slug);
+  if (!found) return null;
+  const {project} = found;
+  const pages = subPages(project);
+  const index = pages.findIndex((p) => p.sub.slug === subSlug);
+  if (index === -1) return null;
+
+  const neighbour = (i: number): Neighbour => {
+    const page = pages[i];
+    if (!page) return projectNeighbour(project);
+    return {href: page.href, title: page.sub.title, colour: page.sub.colour, tone: page.sub.tone, image: page.sub.image};
+  };
+
+  return {
+    project,
+    sub: pages[index].sub,
+    number: index + 1,
+    total: pages.length,
+    prev: neighbour(index - 1),
+    next: neighbour(index + 1),
   };
 }
 

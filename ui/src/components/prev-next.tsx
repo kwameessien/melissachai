@@ -1,24 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
-import {focus, type Project} from "@/content/site";
+import {focus} from "@/content/site";
+import type {Neighbour} from "@/content/data";
 
-function Panel({project, label}: {project: Project; label: string}) {
+function Panel({to, label}: {to: Neighbour; label: string}) {
   return (
-    <Link href={`/work/${project.slug}`} className="prev-next__panel" data-tone={project.tone}>
-      <Image src={project.cover.src} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" className="prev-next__img" style={{objectPosition: focus(project.cover)}} />
-      <span className="prev-next__colour" style={{background: project.colour}} aria-hidden />
+    <Link href={to.href} className="prev-next__panel" data-tone={to.tone}>
+      <Image src={to.image.src} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" className="prev-next__img" style={{objectPosition: focus(to.image)}} />
+      <span className="prev-next__colour" style={{background: to.colour}} aria-hidden />
       <span className="prev-next__shade" aria-hidden />
       <span className="eyebrow">{label}</span>
-      <span className="prev-next__title">{project.title}</span>
+      <span className="prev-next__title">{to.title}</span>
     </Link>
   );
 }
 
-export function PrevNext({prev, next}: {prev: Project; next: Project}) {
+export function PrevNext({prev, next, label = "More projects"}: {prev: Neighbour; next: Neighbour; label?: string}) {
   return (
-    <nav className="prev-next" aria-label="More projects">
-      <Panel project={prev} label="← Previous" />
-      <Panel project={next} label="Next →" />
+    <nav className="prev-next" aria-label={label}>
+      <Panel to={prev} label="← Previous" />
+      <Panel to={next} label="Next →" />
     </nav>
   );
 }

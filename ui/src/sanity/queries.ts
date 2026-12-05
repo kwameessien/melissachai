@@ -52,8 +52,19 @@ export const PROJECTS_QUERY = defineQuery(`
     subProjectsLabel,
     "subProjects": subProjects[]{
       title,
+      "slug": slug.current,
       colour,
       tone,
+      tags,
+      description,
+      credits[]{role, name},
+      "gallery": gallery[]{
+        alt,
+        hotspot,
+        "src": asset->url,
+        "width": asset->metadata.dimensions.width,
+        "height": asset->metadata.dimensions.height
+      },
       "image": image{
         alt,
         hotspot,

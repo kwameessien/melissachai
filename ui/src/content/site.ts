@@ -41,7 +41,19 @@ export const palette = {
 export type Tone = "dark" | "light";
 
 export type Credit = {role: string; name: string};
-export type SubProject = {title: string; colour: string; tone: Tone; image: Img};
+/** One shoot or campaign inside a project. With a slug and gallery it gets its own page. */
+export type SubProject = {
+  title: string;
+  colour: string;
+  tone: Tone;
+  /** Shown on the band. */
+  image: Img;
+  slug?: string;
+  tags?: string[];
+  description?: string[];
+  credits?: Credit[];
+  gallery?: Img[];
+};
 
 export type Project = {
   slug: string;
@@ -90,7 +102,41 @@ const musicvideos = img("musicvideos", 1380, 1382, "A woman seated in a wood-pan
 const branded = img("branded", 1920, 2400, "Branded content");
 const portrait = img("portrait", 1919, 2400, "Portrait of Melissa Chai");
 
-const sub = (title: string, colour: string, tone: Tone, image: Img): SubProject => ({title, colour, tone, image});
+type SubPage = Required<Pick<SubProject, "slug" | "tags" | "credits" | "gallery">>;
+const sub = (title: string, colour: string, tone: Tone, image: Img, page?: SubPage): SubProject => ({
+  title,
+  colour,
+  tone,
+  image,
+  ...page,
+});
+
+/** A sub-project's photos, saved as /images/work/<dir>/01.jpg, 02.jpg… in the original page order. */
+const shots = (dir: string, sizes: [number, number][], alt: string) =>
+  sizes.map(([width, height], i) => ({
+    src: `/images/work/${dir}/${String(i + 1).padStart(2, "0")}.jpg`,
+    width,
+    height,
+    alt,
+  }));
+
+const credit = (role: string, name: string): Credit => ({role, name});
+const paolo = credit("Photographer", "Paolo Azarraga");
+const paoloAD = credit("Photographer + Art Direction", "Paolo Azarraga");
+const melissaADStylist = credit("Art Direction + Stylist", "Melissa Chai");
+const jefford = credit("Assistant", "Jefford Lam");
+const editorialTags = ["Art Direction", "Production", "Stylist"];
+
+// Common photo sizes on the sub-project pages.
+const W: [number, number] = [2048, 1365];
+const T: [number, number] = [1600, 2400];
+const H: [number, number] = [2400, 1600];
+const K: [number, number] = [1599, 2400];
+const F: [number, number] = [1638, 2048];
+const R: [number, number] = [1591, 2400];
+const V: [number, number] = [1920, 2400];
+
+const wwakeCredits = [paolo, credit("Art Direction", "Melissa Chai"), credit("Stylist", "Melissa Chai")];
 
 export const seedProjects: Project[] = [
   {
@@ -136,8 +182,22 @@ export const seedProjects: Project[] = [
     subProjects: {
       label: "Two projects",
       items: [
-        sub("Interiors", palette.sand, "dark", ruruInteriors),
-        sub("Merchandise", palette.rose, "dark", ruruMerch),
+        sub("Interiors", palette.sand, "dark", ruruInteriors, {
+          slug: "interiors",
+          tags: ["Toronto", "Photography"],
+          credits: [credit("Photos", "Melissa Chai"), credit("Photo Assist", "Liam Wilkings")],
+          gallery: shots(
+            "rurubaked/interiors",
+            [[533, 800], [534, 800], [800, 533], [800, 533], [800, 533], [533, 800], [533, 800], [800, 533]],
+            "Ruru Baked interiors",
+          ),
+        }),
+        sub("Merchandise", palette.rose, "dark", ruruMerch, {
+          slug: "merchandise",
+          tags: ["Photography", "Art Direction", "Stylist"],
+          credits: [credit("Photographer", "Melissa Chai"), credit("Styling", "Liam Wilkings + Melissa Chai")],
+          gallery: shots("rurubaked/merchandise", [T, [1599, 2400], T, T, T, T, T, T, T, T, T], "Ruru Baked merchandise"),
+        }),
       ],
     },
   },
@@ -153,8 +213,18 @@ export const seedProjects: Project[] = [
     subProjects: {
       label: "Two campaigns",
       items: [
-        sub("Liquid Form", palette.linen, "dark", wwakeLiquid),
-        sub("Gestures", palette.plum, "light", wwakeGestures),
+        sub("Liquid Form", palette.linen, "dark", wwakeLiquid, {
+          slug: "liquid-form",
+          tags: ["Creative Direction", "Production", "Stylist"],
+          credits: wwakeCredits,
+          gallery: shots("wwake/liquid-form", Array(9).fill(V), "Wwake Liquid Form"),
+        }),
+        sub("Gestures", palette.plum, "light", wwakeGestures, {
+          slug: "gestures",
+          tags: ["Creative Direction", "Production", "Stylist"],
+          credits: wwakeCredits,
+          gallery: shots("wwake/gestures", Array(9).fill(V), "Wwake Gestures"),
+        }),
       ],
     },
   },
@@ -180,13 +250,58 @@ export const seedProjects: Project[] = [
     subProjects: {
       label: "Seven editorials",
       items: [
-        sub("Kapital", palette.linen, "dark", img("haven-kapital", 1599, 2400, "Haven × Kapital editorial")),
-        sub("Like This Like That", palette.mist, "dark", img("haven-like-this-like-that", 1638, 2048, "Haven Like This Like That editorial")),
-        sub("Arrested Motion", palette.mauve, "light", img("haven-arrested-motion", 2048, 1365, "Haven Arrested Motion editorial")),
-        sub("Kapital", palette.sand, "dark", img("haven-kapital-2", 1600, 2400, "Haven × Kapital editorial")),
-        sub("Arc’teryx Veilance", palette.olive, "light", img("haven-arcteryx-veilance", 2048, 1365, "Haven × Arc’teryx Veilance editorial")),
-        sub("Static Energy", palette.rose, "dark", img("haven-static-energy", 1600, 2400, "Haven Static Energy editorial")),
-        sub("Seemed Good at the Time", palette.plum, "light", img("haven-seemed-good", 1600, 2400, "Haven Seemed Good at the Time editorial")),
+        sub("Kapital", palette.linen, "dark", img("haven-kapital", 1599, 2400, "Haven × Kapital editorial"), {
+          slug: "kapital",
+          tags: ["Production", "Stylist"],
+          credits: [paoloAD, credit("Stylist", "Melissa Chai"), credit("Model", "Cohen (Elite)")],
+          gallery: shots("haven/kapital", [K, K, K, K, K, K, W, K, K, W, K], "Haven × Kapital editorial"),
+        }),
+        sub("Like This Like That", palette.mist, "dark", img("haven-like-this-like-that", 1638, 2048, "Haven Like This Like That editorial"), {
+          slug: "like-this-like-that",
+          tags: editorialTags,
+          credits: [paolo, melissaADStylist, credit("Model", "Felix (Ciotti)")],
+          gallery: shots("haven/like-this-like-that", [F, F, F, F, F, F, W, F, W, F, F, F, W], "Haven Like This Like That editorial"),
+        }),
+        sub("Arrested Motion", palette.mauve, "light", img("haven-arrested-motion", 2048, 1365, "Haven Arrested Motion editorial"), {
+          slug: "arrested-motion",
+          tags: ["Props", "Stylist"],
+          credits: [paoloAD, credit("Props + Wardrobe Stylist", "Melissa Chai"), jefford, credit("Model", "Soolean (Elmer Olsen)")],
+          gallery: shots("haven/arrested-motion", Array(9).fill(W), "Haven Arrested Motion editorial"),
+        }),
+        sub("Kapital", palette.sand, "dark", img("haven-kapital-2", 1600, 2400, "Haven × Kapital editorial"), {
+          slug: "kapital-2",
+          tags: editorialTags,
+          credits: [paolo, melissaADStylist, credit("Model", "Stefano (Elite)"), jefford],
+          gallery: shots("haven/kapital-2", [H, T, W, W, T, T, W, W, T, W, T, W], "Haven × Kapital editorial"),
+        }),
+        sub("Arc’teryx Veilance", palette.olive, "light", img("haven-arcteryx-veilance", 2048, 1365, "Haven × Arc’teryx Veilance editorial"), {
+          slug: "arcteryx-veilance",
+          tags: ["Stylist"],
+          credits: [
+            paoloAD,
+            credit("Video", "Gerald Lenon"),
+            jefford,
+            credit("Stylist", "Melissa Chai"),
+            credit("Models", "Nick + Nathan (Want Management)"),
+          ],
+          gallery: shots("haven/arcteryx-veilance", Array(8).fill(W), "Haven × Arc’teryx Veilance editorial"),
+        }),
+        sub("Static Energy", palette.rose, "dark", img("haven-static-energy", 1600, 2400, "Haven Static Energy editorial"), {
+          slug: "static-energy",
+          tags: editorialTags,
+          credits: [paolo, melissaADStylist, credit("Model", "Foley (Elite)")],
+          gallery: shots("haven/static-energy", [H, T, T, H, T, T, T, T, H, T, T, [2400, 1599]], "Haven Static Energy editorial"),
+        }),
+        sub("Seemed Good at the Time", palette.plum, "light", img("haven-seemed-good", 1600, 2400, "Haven Seemed Good at the Time editorial"), {
+          slug: "seemed-good-at-the-time",
+          tags: editorialTags,
+          credits: [paolo, melissaADStylist, credit("Model", "Fox (Elite)")],
+          gallery: shots(
+            "haven/seemed-good-at-the-time",
+            [T, T, R, H, T, T, R, R, R, T, T, T, T, T, T, R, T, T, T],
+            "Haven Seemed Good at the Time editorial",
+          ),
+        }),
       ],
     },
   },

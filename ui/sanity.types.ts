@@ -116,6 +116,20 @@ export type Project = {
       | "#5b5231";
     tone?: "dark" | "light";
     image?: ImageWithAlt;
+    slug?: Slug;
+    tags?: Array<string>;
+    description?: string;
+    credits?: Array<{
+      role?: string;
+      name?: string;
+      _type: "credit";
+      _key: string;
+    }>;
+    gallery?: Array<
+      {
+        _key: string;
+      } & ImageWithAlt
+    >;
     _type: "subProject";
     _key: string;
   }>;
@@ -373,7 +387,7 @@ export type PAGE_QUERY_RESULT = {
 
 // Source: ../ui/src/sanity/queries.ts
 // Variable: PROJECTS_QUERY
-// Query: *[_type == "project" && defined(slug.current)] | order(order asc){    _id,    title,    "slug": slug.current,    roles,    tags,    colour,    tone,    description,    caption,    credits[]{role, name},    "cover": cover{      alt,      hotspot,      "src": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    "gallery": gallery[]{      alt,      hotspot,      "src": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    subProjectsLabel,    "subProjects": subProjects[]{      title,      colour,      tone,      "image": image{        alt,        hotspot,        "src": asset->url,        "width": asset->metadata.dimensions.width,        "height": asset->metadata.dimensions.height      }    }  }
+// Query: *[_type == "project" && defined(slug.current)] | order(order asc){    _id,    title,    "slug": slug.current,    roles,    tags,    colour,    tone,    description,    caption,    credits[]{role, name},    "cover": cover{      alt,      hotspot,      "src": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    "gallery": gallery[]{      alt,      hotspot,      "src": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    subProjectsLabel,    "subProjects": subProjects[]{      title,      "slug": slug.current,      colour,      tone,      tags,      description,      credits[]{role, name},      "gallery": gallery[]{        alt,        hotspot,        "src": asset->url,        "width": asset->metadata.dimensions.width,        "height": asset->metadata.dimensions.height      },      "image": image{        alt,        hotspot,        "src": asset->url,        "width": asset->metadata.dimensions.width,        "height": asset->metadata.dimensions.height      }    }  }
 export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
@@ -415,6 +429,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
   subProjectsLabel: string | null;
   subProjects: Array<{
     title: string | null;
+    slug: string | null;
     colour:
       | "#4d3637"
       | "#5b5231"
@@ -427,6 +442,19 @@ export type PROJECTS_QUERY_RESULT = Array<{
       | "#e6ded0"
       | null;
     tone: "dark" | "light" | null;
+    tags: Array<string> | null;
+    description: string | null;
+    credits: Array<{
+      role: string | null;
+      name: string | null;
+    }> | null;
+    gallery: Array<{
+      alt: string | null;
+      hotspot: SanityImageHotspot | null;
+      src: string | null;
+      width: number | null;
+      height: number | null;
+    }> | null;
     image: {
       alt: string | null;
       hotspot: SanityImageHotspot | null;
@@ -473,7 +501,7 @@ declare global {
     '\n  *[_id == "siteSettings"][0]{\n    title,\n    tagline\n  }\n': SITE_SETTINGS_QUERY_RESULT;
     '\n  *[_type == "page" && defined(slug.current)] | order(title asc){\n    _id,\n    title,\n    "slug": slug.current\n  }\n': PAGES_QUERY_RESULT;
     '\n  *[_type == "page" && slug.current == $slug][0]{\n    _id,\n    title,\n    body\n  }\n': PAGE_QUERY_RESULT;
-    '\n  *[_type == "project" && defined(slug.current)] | order(order asc){\n    _id,\n    title,\n    "slug": slug.current,\n    roles,\n    tags,\n    colour,\n    tone,\n    description,\n    caption,\n    credits[]{role, name},\n    "cover": cover{\n      alt,\n      hotspot,\n      "src": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    "gallery": gallery[]{\n      alt,\n      hotspot,\n      "src": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    subProjectsLabel,\n    "subProjects": subProjects[]{\n      title,\n      colour,\n      tone,\n      "image": image{\n        alt,\n        hotspot,\n        "src": asset->url,\n        "width": asset->metadata.dimensions.width,\n        "height": asset->metadata.dimensions.height\n      }\n    }\n  }\n': PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "project" && defined(slug.current)] | order(order asc){\n    _id,\n    title,\n    "slug": slug.current,\n    roles,\n    tags,\n    colour,\n    tone,\n    description,\n    caption,\n    credits[]{role, name},\n    "cover": cover{\n      alt,\n      hotspot,\n      "src": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    "gallery": gallery[]{\n      alt,\n      hotspot,\n      "src": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    subProjectsLabel,\n    "subProjects": subProjects[]{\n      title,\n      "slug": slug.current,\n      colour,\n      tone,\n      tags,\n      description,\n      credits[]{role, name},\n      "gallery": gallery[]{\n        alt,\n        hotspot,\n        "src": asset->url,\n        "width": asset->metadata.dimensions.width,\n        "height": asset->metadata.dimensions.height\n      },\n      "image": image{\n        alt,\n        hotspot,\n        "src": asset->url,\n        "width": asset->metadata.dimensions.width,\n        "height": asset->metadata.dimensions.height\n      }\n    }\n  }\n': PROJECTS_QUERY_RESULT;
     '\n  *[_id == "about"][0]{\n    bio,\n    specialties,\n    interests,\n    email,\n    instagramHandle,\n    instagramUrl,\n    "portrait": portrait{\n      alt,\n      hotspot,\n      "src": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    }\n  }\n': ABOUT_QUERY_RESULT;
   }
 }
