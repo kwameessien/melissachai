@@ -59,28 +59,38 @@ export type Project = {
   credits?: Credit[];
   caption?: string;
   subProjects?: {label: string; items: SubProject[]};
-  /** True while the photos are stand-ins until the real project images are added. */
-  placeholderImages?: boolean;
 };
 
-const cops = img("cops", 663, 1000, "Cops pop-up table on a rooftop in New York");
-const cops1 = img("cops-1", 663, 1000, "The Cops table at dusk beneath the Manhattan Bridge");
-const cops2 = img("cops-2", 663, 1000, "Photographs pegged on a line over the East River");
-const hanvoice = img("hanvoice", 666, 1000, "Hanvoice project photograph");
-const hanvoice1 = img("hanvoice-1", 666, 1000, "Hanvoice project photograph");
-const hanvoice2 = img("hanvoice-2", 666, 1000, "Hanvoice project photograph");
-const ruru = img("ruru", 1000, 666, "Ruru Baked project photograph");
-const wwake = img("wwake", 800, 1000, "Wwake project photograph");
-const etsy = img("etsy", 1000, 666, "Etsy event photograph");
-const etsy1 = img("etsy-1", 1000, 666, "Etsy event photograph");
-const etsy2 = img("etsy-2", 666, 1000, "Etsy event photograph");
-const haven = img("haven", 1000, 666, "Haven editorial");
-const haven1 = img("haven-1", 1000, 666, "Haven editorial in motion");
-const haven2 = img("haven-2", 666, 1000, "Haven editorial portrait");
-const hero = img("hero", 800, 1000, "Hands in soft light");
-const weddings = img("weddings", 732, 1000, "Bride holding a white bouquet");
-const weddings1 = img("weddings-1", 666, 1000, "Flowers in a white vase");
-const weddings2 = img("weddings-2", 666, 1000, "Couple silhouetted against a window");
+/** Photos from the original melissachai.com, in the order each project page showed them. */
+const series = (name: string, sizes: [number, number][], alt: string) =>
+  sizes.map(([w, h], i) => img(i === 0 ? name : `${name}-${i}`, w, h, alt));
+
+const P: [number, number] = [1600, 2400];
+const L: [number, number] = [2400, 1600];
+
+const [cops, ...copsRest] = series(
+  "cops",
+  [[1591, 2400], [1071, 1750], [1591, 2400], [1591, 2400], [1591, 2400], [1591, 2400], [1591, 2400], [1188, 1791], [1188, 1791], [1591, 2400]],
+  "Cops pop-up in New York",
+);
+// Page order on the original site: 1, 3, 2, 4, 5, 6, 7, 8, then the home-page photo (9).
+const copsGallery = [1, 3, 2, 4, 5, 6, 7, 8, 9].map((n) => copsRest[n - 1]);
+const [hanvoice, ...hanvoiceGallery] = series("hanvoice", [P, [1599, 2400], P, P, P, P, P, P, P, [1599, 2400], [2400, 1599]], "Hanvoice production design");
+const [etsy, ...etsyGallery] = series("etsy", [L, L, L, P, L, [2400, 1599], P, P, L, L, P], "Etsy event");
+const [weddings, ...weddingsGallery] = series("weddings", [[1757, 2400], L, P, P, P, P, P], "Wedding by Melissa Chai");
+
+const ruru = img("ruru", 2400, 1600, "Ruru Baked shop interior with a glass counter of cones");
+const ruruInteriors = img("ruru-interiors", 533, 800, "Ruru Baked interiors");
+const ruruMerch = img("ruru-merchandise", 1600, 2400, "Ruru Baked merchandise");
+const wwake = img("wwake", 1920, 2400, "Wwake jewellery");
+const wwakeLiquid = img("wwake-liquid-form", 1920, 2400, "Wwake Liquid Form");
+const wwakeGestures = img("wwake-gestures", 1920, 2400, "Wwake Gestures");
+const haven = img("haven", 2048, 1365, "Haven editorial");
+const musicvideos = img("musicvideos", 1380, 1382, "A woman seated in a wood-panelled room, blurred in motion");
+const branded = img("branded", 1920, 2400, "Branded content");
+const portrait = img("portrait", 1919, 2400, "Portrait of Melissa Chai");
+
+const sub = (title: string, colour: string, tone: Tone, image: Img): SubProject => ({title, colour, tone, image});
 
 export const seedProjects: Project[] = [
   {
@@ -91,7 +101,7 @@ export const seedProjects: Project[] = [
     colour: palette.linen,
     tone: "dark",
     cover: cops,
-    gallery: [cops1, cops2],
+    gallery: copsGallery,
     caption: "Soho House rooftop, DUMBO",
     description: [
       "A week of pop-ups in New York for a Toronto donut shop. The brief was a functional, transportable table built around the slogan “Art Worth Eating” — flat-packed and flown from Toronto to NYC.",
@@ -112,27 +122,41 @@ export const seedProjects: Project[] = [
     colour: palette.sage,
     tone: "dark",
     cover: hanvoice,
-    gallery: [hanvoice1, hanvoice2],
+    gallery: hanvoiceGallery,
   },
   {
     slug: "rurubaked",
     title: "Ruru Baked",
     roles: "Creative Direction",
-    tags: ["Creative Direction", "Photography", "Stylist"],
+    tags: ["Creative Direction", "Production", "Stylist", "Photography"],
     colour: palette.rose,
     tone: "dark",
     cover: ruru,
     gallery: [],
+    subProjects: {
+      label: "Two projects",
+      items: [
+        sub("Interiors", palette.sand, "dark", ruruInteriors),
+        sub("Merchandise", palette.rose, "dark", ruruMerch),
+      ],
+    },
   },
   {
     slug: "wwake",
     title: "Wwake",
     roles: "Creative Direction",
-    tags: ["Creative Direction", "Stylist", "Content Creation"],
+    tags: ["Creative Direction", "Production", "Stylist"],
     colour: palette.plum,
     tone: "light",
     cover: wwake,
     gallery: [],
+    subProjects: {
+      label: "Two campaigns",
+      items: [
+        sub("Liquid Form", palette.linen, "dark", wwakeLiquid),
+        sub("Gestures", palette.plum, "light", wwakeGestures),
+      ],
+    },
   },
   {
     slug: "etsy",
@@ -141,8 +165,8 @@ export const seedProjects: Project[] = [
     tags: ["Creative Direction", "Event Production"],
     colour: palette.mist,
     tone: "dark",
-    cover: etsy2,
-    gallery: [etsy, etsy1],
+    cover: etsy,
+    gallery: etsyGallery,
   },
   {
     slug: "haven",
@@ -151,18 +175,18 @@ export const seedProjects: Project[] = [
     tags: ["Art Direction", "Production", "Stylist"],
     colour: palette.olive,
     tone: "light",
-    cover: haven2,
+    cover: haven,
     gallery: [],
     subProjects: {
       label: "Seven editorials",
       items: [
-        {title: "Kapital", colour: palette.linen, tone: "dark", image: haven},
-        {title: "Like This Like That", colour: palette.mist, tone: "dark", image: haven1},
-        {title: "Arrested Motion", colour: palette.mauve, tone: "light", image: haven2},
-        {title: "Kapital", colour: palette.sand, tone: "dark", image: haven},
-        {title: "Arc’teryx Veilance", colour: palette.olive, tone: "light", image: haven1},
-        {title: "Static Energy", colour: palette.rose, tone: "dark", image: haven2},
-        {title: "Seemed Good at the Time", colour: palette.plum, tone: "light", image: haven},
+        sub("Kapital", palette.linen, "dark", img("haven-kapital", 1599, 2400, "Haven × Kapital editorial")),
+        sub("Like This Like That", palette.mist, "dark", img("haven-like-this-like-that", 1638, 2048, "Haven Like This Like That editorial")),
+        sub("Arrested Motion", palette.mauve, "light", img("haven-arrested-motion", 2048, 1365, "Haven Arrested Motion editorial")),
+        sub("Kapital", palette.sand, "dark", img("haven-kapital-2", 1600, 2400, "Haven × Kapital editorial")),
+        sub("Arc’teryx Veilance", palette.olive, "light", img("haven-arcteryx-veilance", 2048, 1365, "Haven × Arc’teryx Veilance editorial")),
+        sub("Static Energy", palette.rose, "dark", img("haven-static-energy", 1600, 2400, "Haven Static Energy editorial")),
+        sub("Seemed Good at the Time", palette.plum, "light", img("haven-seemed-good", 1600, 2400, "Haven Seemed Good at the Time editorial")),
       ],
     },
   },
@@ -170,12 +194,11 @@ export const seedProjects: Project[] = [
     slug: "musicvideos",
     title: "Music Videos",
     roles: "Stylist · Art Director",
-    tags: ["Stylist", "Production", "Art Director"],
+    tags: ["Art Direction", "Production", "Stylist"],
     colour: palette.sand,
     tone: "dark",
-    cover: hero,
+    cover: musicvideos,
     gallery: [],
-    placeholderImages: true,
   },
   {
     slug: "weddings",
@@ -185,7 +208,7 @@ export const seedProjects: Project[] = [
     colour: palette.mauve,
     tone: "light",
     cover: weddings,
-    gallery: [weddings1, weddings2],
+    gallery: weddingsGallery,
     description: [
       "Crafting intimate and personalized weddings focused on the special moments and custom details.",
     ],
@@ -194,12 +217,22 @@ export const seedProjects: Project[] = [
     slug: "branded-content",
     title: "Branded Content",
     roles: "Creative Direction",
-    tags: ["Creative Direction", "Production"],
+    tags: ["Photographer", "Partnerships", "Creative Direction", "Production", "Styling"],
     colour: palette.moss,
     tone: "light",
-    cover: cops2,
+    cover: branded,
     gallery: [],
-    placeholderImages: true,
+    subProjects: {
+      label: "Six brands",
+      items: [
+        sub("Palermo", palette.sand, "dark", img("branded-palermo", 1600, 2400, "Palermo body oil and face oil")),
+        sub("Fable", palette.sage, "dark", img("branded-fable", 1920, 2400, "Fable dinnerware set with macarons")),
+        sub("Kotn", palette.linen, "dark", img("branded-kotn", 1600, 2400, "Kotn matching set")),
+        sub("Away", palette.mist, "dark", img("branded-away", 1920, 2400, "Away aluminium luggage")),
+        sub("Cetaphil", palette.rose, "dark", img("branded-cetaphil", 1919, 2400, "Cetaphil")),
+        sub("Ocin", palette.moss, "light", img("branded-ocin", 1920, 2400, "Ocin swimwear")),
+      ],
+    },
   },
 ];
 
@@ -224,8 +257,7 @@ export const seedAbout: About = {
     "Influencer Marketing",
   ],
   interests: ["Design", "Travel", "Photography"],
-  /** Stand-in until a headshot is added. */
-  portrait: hero,
+  portrait,
   email: "melissadchai@gmail.com",
   instagram: {handle: "@melissa_chai", url: "https://www.instagram.com/melissa_chai"},
 };
