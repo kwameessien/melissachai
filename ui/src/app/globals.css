@@ -375,12 +375,202 @@ a {
 .project-video {
   padding: 0 var(--gutter);
 }
-.project-video__player {
-  display: block;
+
+/* ---------- Video player ---------- */
+
+.player {
+  position: relative;
   width: 100%;
   max-height: 85svh;
+  margin: 0 auto;
   background: #000;
+  overflow: hidden;
+  color: var(--paper);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.player:fullscreen {
+  max-height: none;
+  aspect-ratio: auto !important;
+}
+.player__video {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  cursor: pointer;
+}
+.player[data-state="idle"] .player__video {
+  cursor: none;
+}
+
+.player__shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 220px;
+  max-height: 60%;
+  background: linear-gradient(to bottom, rgb(34 30 32 / 0), rgb(34 30 32 / 0.75));
+  pointer-events: none;
+  transition: opacity 400ms var(--ease), background-color 400ms var(--ease);
+}
+.player[data-state="idle"] .player__shade {
+  opacity: 0;
+}
+/* Paused and ended: the whole frame dims a little. */
+.player[data-state="paused"] .player__shade,
+.player[data-state="ended"] .player__shade {
+  height: 100%;
+  max-height: none;
+  background: linear-gradient(to bottom, rgb(34 30 32 / 0.4), rgb(34 30 32 / 0.75));
+}
+
+/* Words for buttons, as with the site's links. */
+.player__word {
+  font: inherit;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.2;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 400ms var(--ease);
+}
+.player__word:hover {
+  background-size: 100% 1px;
+}
+.player__word--soft {
+  opacity: 0.85;
+}
+.player__word--big {
+  font-size: 44px;
+}
+.player__time {
+  font-family: var(--font-arimo), Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* At rest and ended: a big word bottom-left, the length or next video bottom-right. */
+.player__rest {
+  position: absolute;
+  inset: auto 40px 34px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  pointer-events: none;
+}
+.player__rest > * {
+  pointer-events: auto;
+}
+
+.player__controls {
+  position: absolute;
+  inset: auto 40px 40px;
+  transition: opacity 400ms var(--ease);
+}
+.player[data-state="rest"] .player__controls,
+.player[data-state="ended"] .player__controls,
+.player[data-state="idle"] .player__controls:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.player__bar {
+  position: relative;
+  height: 17px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  touch-action: none;
+}
+.player__bar:focus-visible {
+  outline-offset: 4px;
+}
+.player__track {
+  position: absolute;
+  inset: 8px 0 auto;
+  height: 1px;
+  background: rgb(244 241 234 / 0.22);
+  transition: height 200ms var(--ease), top 200ms var(--ease);
+}
+.player__buffered,
+.player__played {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+}
+.player__buffered {
+  background: rgb(244 241 234 / 0.38);
+}
+.player__played {
+  background: var(--paper);
+}
+.player__handle {
+  position: absolute;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+.player__hover-time {
+  position: absolute;
+  bottom: 22px;
+  transform: translateX(-50%);
+  font-family: var(--font-arimo), Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* Over the line it thickens and shows a handle. */
+.player__bar:hover .player__track,
+.player[data-scrubbing] .player__track {
+  top: 7px;
+  height: 3px;
+}
+.player__bar:hover .player__handle,
+.player[data-scrubbing] .player__handle {
+  opacity: 1;
+}
+
+.player__row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.player__left {
+  display: flex;
+  gap: 28px;
+}
+.player__row > :last-child {
+  justify-self: end;
+}
+
+/* Playing and still: only a 2px line in the video's colour along the bottom. */
+.player__hairline {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--player-colour, var(--sage));
+  transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease);
+}
+.player[data-state="idle"] .player__hairline {
+  opacity: 1;
 }
 
 .project-body {
@@ -706,6 +896,31 @@ a {
 /* ---------- Mobile ---------- */
 
 @media (max-width: 760px) {
+  .project-video {
+    padding: 0;
+  }
+  .player__shade {
+    height: 110px;
+  }
+  .player__rest {
+    inset: auto 20px 14px;
+  }
+  .player__controls {
+    inset: auto 16px 14px;
+  }
+  .player__word {
+    font-size: 17px;
+  }
+  .player__word--big {
+    font-size: 26px;
+  }
+  .player__time,
+  .player__hover-time {
+    font-size: 10px;
+  }
+  .player__left {
+    gap: 18px;
+  }
   :root {
     --header-h: 56px;
     --gutter: 20px;

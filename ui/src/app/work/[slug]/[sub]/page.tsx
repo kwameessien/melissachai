@@ -40,7 +40,7 @@ async function SubProjectContent({slug, subSlug}: {slug: string; subSlug: string
         title={sub.title}
         tags={sub.tags ?? project.tags}
       />
-      {sub.video ? <ProjectVideo src={sub.video} poster={sub.image} title={sub.title} /> : null}
+      {sub.video ? <ProjectVideo src={sub.video} poster={sub.image} title={sub.title} colour={sub.colour} next={next} /> : null}
       <ProjectBody description={sub.description} credits={sub.credits} />
       <Gallery images={sub.gallery ?? []} />
       <PrevNext prev={prev} next={next} label={`More from ${project.title}`} />

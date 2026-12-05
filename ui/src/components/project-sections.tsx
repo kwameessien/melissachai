@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type {ReactNode} from "react";
 import type {Credit, Img} from "@/content/site";
+import {VideoPlayer} from "./video-player";
 
 export const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -67,19 +68,11 @@ export function ProjectBody({description, credits}: {description?: string[]; cre
   );
 }
 
-/** A self-hosted video, sized from its poster so the page doesn't jump while it loads. */
-export function ProjectVideo({src, poster, title}: {src: string; poster: Img; title: string}) {
+/** A self-hosted video in the site's own player, sized from its poster so the page doesn't jump while it loads. */
+export function ProjectVideo({src, poster, title, colour, next}: {src: string; poster: Img; title: string; colour: string; next?: {href: string; title: string}}) {
   return (
     <section className="project-video" aria-label={`${title} video`}>
-      <video
-        src={src}
-        poster={poster.src}
-        controls
-        playsInline
-        preload="metadata"
-        className="project-video__player"
-        style={{aspectRatio: `${poster.width} / ${poster.height}`}}
-      />
+      <VideoPlayer src={src} poster={poster} title={title} colour={colour} next={next} />
     </section>
   );
 }
