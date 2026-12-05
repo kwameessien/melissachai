@@ -20,7 +20,7 @@ export default async function AboutPage() {
               src={about.portrait.src}
               alt={about.portrait.alt}
               fill
-              sizes="(max-width: 760px) 100vw, 480px"
+              sizes="(max-width: 760px) 100vw, (max-width: 1536px) 480px, 32vw"
               className="object-cover"
               style={{objectPosition: focus(about.portrait)}}
               preload
