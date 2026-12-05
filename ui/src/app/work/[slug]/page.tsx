@@ -56,6 +56,7 @@ async function ProjectContent({slug}: {slug: string}) {
             tone: s.tone,
             image: s.image,
             href: subProjectHref(project, s),
+            links: s.links,
           }))}
         />
       ) : (

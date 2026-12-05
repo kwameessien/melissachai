@@ -76,6 +76,7 @@ async function subProjectsField(items: SubProject[]) {
       tags: s.tags,
       description: s.description?.join('\n\n'),
       credits: s.credits?.map((c, k) => ({_key: key('credit', k), _type: 'credit', ...c})),
+      links: s.links?.map((l, k) => ({_key: key('link', k), _type: 'link', ...l})),
       video: s.video ? await videoField(s.video) : undefined,
       gallery: s.gallery ? await galleryField(s.gallery) : undefined,
     })

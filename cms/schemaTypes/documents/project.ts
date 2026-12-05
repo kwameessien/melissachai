@@ -171,6 +171,28 @@ export const project = defineType({
               description: 'Leave a blank line between paragraphs.',
             }),
             defineField({
+              name: 'links',
+              title: 'Links',
+              type: 'array',
+              description: 'Optional. Shown on the band, e.g. a product name linking to its Instagram post.',
+              of: [
+                defineArrayMember({
+                  type: 'object',
+                  name: 'link',
+                  fields: [
+                    defineField({name: 'label', title: 'Label', type: 'string', validation: (r) => r.required()}),
+                    defineField({
+                      name: 'url',
+                      title: 'URL',
+                      type: 'url',
+                      validation: (r) => r.required().uri({scheme: ['https', 'http']}),
+                    }),
+                  ],
+                  preview: {select: {title: 'label', subtitle: 'url'}},
+                }),
+              ],
+            }),
+            defineField({
               name: 'video',
               title: 'Video',
               type: 'file',

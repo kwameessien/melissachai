@@ -55,7 +55,11 @@ export type SubProject = {
   gallery?: Img[];
   /** URL of an MP4 played at the top of its page, with `image` as the poster. */
   video?: string;
+  /** Shown on the band, e.g. a product name linking to its Instagram post. */
+  links?: BandLink[];
 };
+
+export type BandLink = {label: string; url: string};
 
 export type Project = {
   slug: string;
@@ -105,7 +109,8 @@ const branded = img("branded", 1920, 2400, "Branded content");
 const portrait = img("portrait", 1919, 2400, "Portrait of Melissa Chai");
 
 type SubPage = Required<Pick<SubProject, "slug" | "tags" | "credits" | "gallery">> & Pick<SubProject, "video">;
-const sub = (title: string, colour: string, tone: Tone, image: Img, page?: SubPage): SubProject => ({
+/** A band with its own page, or one that only carries links. */
+const sub = (title: string, colour: string, tone: Tone, image: Img, page?: SubPage | {links: BandLink[]}): SubProject => ({
   title,
   colour,
   tone,
@@ -123,6 +128,8 @@ const shots = (dir: string, sizes: [number, number][], alt: string) =>
   }));
 
 const credit = (role: string, name: string): Credit => ({role, name});
+/** A link to one of Melissa's Instagram posts, as on the original Branded Content page. */
+const ig = (label: string, id: string): BandLink => ({label, url: `https://www.instagram.com/p/${id}/`});
 const paolo = credit("Photographer", "Paolo Azarraga");
 const paoloAD = credit("Photographer + Art Direction", "Paolo Azarraga");
 const melissaADStylist = credit("Art Direction + Stylist", "Melissa Chai");
@@ -405,12 +412,29 @@ export const seedProjects: Project[] = [
     subProjects: {
       label: "Six brands",
       items: [
-        sub("Palermo", palette.sand, "dark", img("branded-palermo", 1600, 2400, "Palermo body oil and face oil")),
+        sub("Palermo", palette.sand, "dark", img("branded-palermo", 1600, 2400, "Palermo body oil and face oil"), {
+          links: [ig("Body Oil + Face Oil", "CegrMROLsXQ"), ig("Repair + Relax Routine Kit", "Cg4eXjIAm5B")],
+        }),
         sub("Fable", palette.sage, "dark", img("branded-fable", 1920, 2400, "Fable dinnerware set with macarons")),
-        sub("Kotn", palette.linen, "dark", img("branded-kotn", 1600, 2400, "Kotn matching set")),
-        sub("Away", palette.mist, "dark", img("branded-away", 1920, 2400, "Away aluminium luggage")),
-        sub("Cetaphil", palette.rose, "dark", img("branded-cetaphil", 1919, 2400, "Cetaphil")),
-        sub("Ocin", palette.moss, "light", img("branded-ocin", 1920, 2400, "Ocin swimwear")),
+        sub("Kotn", palette.linen, "dark", img("branded-kotn", 1600, 2400, "Kotn matching set"), {
+          links: [
+            ig("Matching Set", "CI8gzENAKds"),
+            ig("Button Down", "B2E_5wPA9TK"),
+            ig("Tank", "Bz0ogpeA06v"),
+            ig("Actual Source", "CfT-Qb7gNls"),
+          ],
+        }),
+        sub("Away", palette.mist, "dark", img("branded-away", 1920, 2400, "Away aluminium luggage"), {
+          links: [ig("Aluminum Luggage", "ClyjiLJARVd")],
+        }),
+        sub("Cetaphil", palette.rose, "dark", img("branded-cetaphil", 1919, 2400, "Cetaphil"), {
+          links: ["BXMMr1njkOY", "BXO6rR4D5gy", "BXRdSxmDPW2", "BXjeed1jbKv", "BXl8asDjN10", "BXnteWRjUc7"].map((id, i) =>
+            ig(String(i + 1), id),
+          ),
+        }),
+        sub("Ocin", palette.moss, "light", img("branded-ocin", 1920, 2400, "Ocin swimwear"), {
+          links: [ig("Swim Wear", "CmHLdMYrJ7J")],
+        }),
       ],
     },
   },

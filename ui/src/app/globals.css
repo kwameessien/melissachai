@@ -515,6 +515,40 @@ a {
   display: none;
 }
 
+.band__links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 28px;
+  margin-left: auto;
+  max-width: 55%;
+  font-family: var(--font-arimo), Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* Links beside a band that is itself a link: pinned over its right side. */
+.bands li {
+  position: relative;
+}
+.bands li > .band__links {
+  position: absolute;
+  top: 50%;
+  right: var(--gutter);
+  transform: translateY(-50%);
+}
+.band__links a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 300ms var(--ease);
+}
+.band__links a:hover,
+.band__links a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
 /* Touch screens: the first tap shows a band's photo (and a hint), the second follows its link. */
 @media (hover: none) {
   .band[data-current="true"] {
@@ -837,8 +871,15 @@ a {
     margin-top: 0;
   }
   .band {
-    height: 96px;
+    height: auto;
+    min-height: 96px;
     gap: 12px;
+    padding-block: 16px;
+  }
+  .band__links {
+    font-size: 10px;
+    gap: 6px 16px;
+    max-width: 50%;
   }
   .band__num {
     font-size: 10px;
