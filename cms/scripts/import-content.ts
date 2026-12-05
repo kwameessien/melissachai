@@ -4,6 +4,9 @@
  * Run from the cms folder, signed in to Sanity:
  *   npx sanity exec scripts/import-content.ts --with-user-token
  *
+ * To write only some projects, leaving the rest and About untouched:
+ *   npx sanity exec scripts/import-content.ts --with-user-token -- --only musicvideos
+ *
  * Safe to run more than once: documents use fixed IDs and are replaced, and Sanity
  * de-duplicates uploaded images. Running it again overwrites edits made in the Studio.
  */
@@ -35,6 +38,21 @@ async function imageField(img: Img) {
   }
 }
 
+/** Uploads a video from ui/public (e.g. /videos/musicvideos/afterglow.mp4) as a file asset. */
+async function videoField(src: string) {
+  let assetId = uploaded.get(src)
+  if (!assetId) {
+    const asset = await client.assets.upload('file', createReadStream(resolve(publicDir, `.${src}`)), {
+      filename: src.replace(/^\/videos\//, '').replace(/\//g, '-'),
+      contentType: 'video/mp4',
+    })
+    assetId = asset._id
+    uploaded.set(src, assetId)
+    console.log(`  uploaded ${src}`)
+  }
+  return {_type: 'file', asset: {_type: 'reference', _ref: assetId}}
+}
+
 const key = (prefix: string, i: number) => `${prefix}${i}`
 
 /** Uploads one photo at a time: Sanity refuses too many uploads in flight at once. */
@@ -58,16 +76,31 @@ async function subProjectsField(items: SubProject[]) {
       tags: s.tags,
       description: s.description?.join('\n\n'),
       credits: s.credits?.map((c, k) => ({_key: key('credit', k), _type: 'credit', ...c})),
+      video: s.video ? await videoField(s.video) : undefined,
       gallery: s.gallery ? await galleryField(s.gallery) : undefined,
     })
   }
   return out
 }
 
+/** `--only <slug>[,<slug>]` writes just those projects and leaves every other document alone. */
+function onlySlugs(): Set<string> | null {
+  const i = process.argv.indexOf('--only')
+  if (i === -1) return null
+  const slugs = new Set((process.argv[i + 1] ?? '').split(',').filter(Boolean))
+  const unknown = [...slugs].filter((s) => !seedProjects.some((p) => p.slug === s))
+  if (slugs.size === 0 || unknown.length > 0) {
+    throw new Error(`--only needs project slugs from site.ts; unknown: ${unknown.join(', ') || '(none given)'}`)
+  }
+  return slugs
+}
+
 async function main() {
+  const only = onlySlugs()
   const tx = client.transaction()
 
   for (const [i, p] of seedProjects.entries()) {
+    if (only && !only.has(p.slug)) continue
     console.log(`Project ${p.title}`)
     tx.createOrReplace({
       _id: `project-${p.slug}`,
@@ -87,6 +120,12 @@ async function main() {
       subProjectsLabel: p.subProjects?.label,
       subProjects: p.subProjects ? await subProjectsField(p.subProjects.items) : undefined,
     })
+  }
+
+  if (only) {
+    const result = await tx.commit()
+    console.log(`Done: ${result.results.length} documents written.`)
+    return
   }
 
   console.log('About & contact')

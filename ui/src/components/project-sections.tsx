@@ -67,6 +67,23 @@ export function ProjectBody({description, credits}: {description?: string[]; cre
   );
 }
 
+/** A self-hosted video, sized from its poster so the page doesn't jump while it loads. */
+export function ProjectVideo({src, poster, title}: {src: string; poster: Img; title: string}) {
+  return (
+    <section className="project-video" aria-label={`${title} video`}>
+      <video
+        src={src}
+        poster={poster.src}
+        controls
+        playsInline
+        preload="metadata"
+        className="project-video__player"
+        style={{aspectRatio: `${poster.width} / ${poster.height}`}}
+      />
+    </section>
+  );
+}
+
 const isWide = (img: Img) => img.width > img.height;
 
 export function Gallery({images, caption}: {images: Img[]; caption?: string}) {

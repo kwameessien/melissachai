@@ -2,7 +2,7 @@ import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {Suspense} from "react";
 import {PrevNext} from "@/components/prev-next";
-import {Gallery, ProjectBody, ProjectHead, SubEyebrow} from "@/components/project-sections";
+import {Gallery, ProjectBody, ProjectHead, ProjectVideo, SubEyebrow} from "@/components/project-sections";
 import {getProjects, getSubProject, projectHref, subPages} from "@/content/data";
 
 export async function generateStaticParams() {
@@ -40,6 +40,7 @@ async function SubProjectContent({slug, subSlug}: {slug: string; subSlug: string
         title={sub.title}
         tags={sub.tags ?? project.tags}
       />
+      {sub.video ? <ProjectVideo src={sub.video} poster={sub.image} title={sub.title} /> : null}
       <ProjectBody description={sub.description} credits={sub.credits} />
       <Gallery images={sub.gallery ?? []} />
       <PrevNext prev={prev} next={next} label={`More from ${project.title}`} />

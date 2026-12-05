@@ -63,6 +63,7 @@ function toProject(doc: PROJECTS_QUERY_RESULT[number]): Project | null {
         tags: nonEmpty(s.tags),
         description: paragraphs(s.description),
         credits: toCredits(s.credits),
+        video: s.video ?? undefined,
         gallery: nonEmpty((s.gallery ?? []).flatMap((g) => toImg(g, s.title ?? title) ?? [])),
       },
     ];

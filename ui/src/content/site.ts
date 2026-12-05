@@ -53,6 +53,8 @@ export type SubProject = {
   description?: string[];
   credits?: Credit[];
   gallery?: Img[];
+  /** URL of an MP4 played at the top of its page, with `image` as the poster. */
+  video?: string;
 };
 
 export type Project = {
@@ -102,7 +104,7 @@ const musicvideos = img("musicvideos", 1380, 1382, "A woman seated in a wood-pan
 const branded = img("branded", 1920, 2400, "Branded content");
 const portrait = img("portrait", 1919, 2400, "Portrait of Melissa Chai");
 
-type SubPage = Required<Pick<SubProject, "slug" | "tags" | "credits" | "gallery">>;
+type SubPage = Required<Pick<SubProject, "slug" | "tags" | "credits" | "gallery">> & Pick<SubProject, "video">;
 const sub = (title: string, colour: string, tone: Tone, image: Img, page?: SubPage): SubProject => ({
   title,
   colour,
@@ -135,6 +137,9 @@ const K: [number, number] = [1599, 2400];
 const F: [number, number] = [1638, 2048];
 const R: [number, number] = [1591, 2400];
 const V: [number, number] = [1920, 2400];
+// Video frames.
+const MV43: [number, number] = [1920, 1440];
+const MV169: [number, number] = [1920, 1080];
 
 const wwakeCredits = [paolo, credit("Art Direction", "Melissa Chai"), credit("Stylist", "Melissa Chai")];
 
@@ -314,6 +319,66 @@ export const seedProjects: Project[] = [
     tone: "dark",
     cover: musicvideos,
     gallery: [],
+    // The three videos from the original page (via yt-dlp), with stills taken from them.
+    // The MP4s live in public/videos, which git ignores: Sanity holds the uploaded copies.
+    subProjects: {
+      label: "Three videos",
+      items: [
+        sub("Rotting Fruit", palette.sand, "dark", img("musicvideos/rotting-fruit/01", 1920, 1440, "Kaleah Lee, Rotting Fruit"), {
+          slug: "rotting-fruit",
+          video: "/videos/musicvideos/rotting-fruit.mp4",
+          tags: ["Kaleah Lee", "Stylist"],
+          credits: [
+            credit("Director + Editor", "Rosanna Peng"),
+            credit("DP", "Peter Planta"),
+            credit("Gaffer", "Marc Yungco"),
+            credit("Key Grip", "Phil Planta"),
+            credit("Stylist", "Melissa Chai"),
+            credit("HMUA", "Sydney Heinrich"),
+          ],
+          gallery: shots("musicvideos/rotting-fruit", Array(6).fill(MV43), "Kaleah Lee, Rotting Fruit"),
+        }),
+        sub("Looking for You", palette.sage, "dark", img("musicvideos/looking-for-you/01", 1920, 1080, "Ralph, Looking for You"), {
+          slug: "looking-for-you",
+          video: "/videos/musicvideos/looking-for-you.mp4",
+          tags: ["Ralph", "Production"],
+          credits: [
+            credit("Director + Editor", "Rosanna Peng"),
+            credit("Producer", "Melissa Chai"),
+            credit("DP", "Nina Djacic"),
+            credit("1st AC", "Bassem Azer"),
+            credit("Art Director", "Danielle Reynolds"),
+            credit("Gaffer", "Dakota Mazzuca"),
+            credit("Swing", "Evan Leonard"),
+            credit("Stylist", "Jackie McKeown"),
+            credit("MUA", "Nate Palacios"),
+            credit("Hair", "Ronnie Dag"),
+          ],
+          gallery: shots("musicvideos/looking-for-you", Array(6).fill(MV169), "Ralph, Looking for You"),
+        }),
+        sub("Afterglow", palette.moss, "light", img("musicvideos/afterglow/01", 1920, 1080, "Luna Li, Afterglow"), {
+          slug: "afterglow",
+          video: "/videos/musicvideos/afterglow.mp4",
+          tags: ["Luna Li", "Art Direction"],
+          credits: [
+            credit("Director", "Rosanna Peng"),
+            credit("Producer", "Somewherelse"),
+            credit("DP", "Keenan Lynch"),
+            credit("1st AC", "Arvin Cordova"),
+            credit("Gaffer", "Edwin Lau"),
+            credit("Key Grip", "Sierra Sun"),
+            credit("VFX", "Mimi Vuong"),
+            credit("Art Director", "Melissa Chai"),
+            credit("Props Master", "Liam Wilkings"),
+            credit("HMUA", "Anne Kwon"),
+            credit("Stylist", "Cat Calica"),
+            credit("Title Design", "Stephen Bogdan"),
+            credit("Colorist", "Hayley Stablow"),
+          ],
+          gallery: shots("musicvideos/afterglow", Array(6).fill(MV169), "Luna Li, Afterglow"),
+        }),
+      ],
+    },
   },
   {
     slug: "weddings",

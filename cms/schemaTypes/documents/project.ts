@@ -170,6 +170,14 @@ export const project = defineType({
               rows: 6,
               description: 'Leave a blank line between paragraphs.',
             }),
+            defineField({
+              name: 'video',
+              title: 'Video',
+              type: 'file',
+              description:
+                'Optional. An MP4 played at the top of its page, with the band photo as its poster. Keep it under ~50 MB (H.264, “fast start”).',
+              options: {accept: 'video/mp4'},
+            }),
             creditsField,
             galleryField,
           ],

@@ -58,6 +58,7 @@ export const PROJECTS_QUERY = defineQuery(`
       tags,
       description,
       credits[]{role, name},
+      "video": video.asset->url,
       "gallery": gallery[]{
         alt,
         hotspot,

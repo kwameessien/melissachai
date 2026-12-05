@@ -20,6 +20,9 @@
 # production
 /build
 
+# videos are uploaded to Sanity; the local copies are only for the import script
+/public/videos/
+
 # misc
 .DS_Store
 *.pem
