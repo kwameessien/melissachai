@@ -5,7 +5,7 @@ import {VisualEditing} from "next-sanity/visual-editing";
 import {SanityLive} from "@/sanity/live";
 import {SiteHeader} from "@/components/site-header";
 import {SiteFooter} from "@/components/site-footer";
-import {getAbout, getProjects} from "@/content/data";
+import {getAbout} from "@/content/data";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -27,16 +27,12 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({children}: LayoutProps<"/">) {
-  const [{isEnabled: isDraftMode}, projects, about] = await Promise.all([
-    draftMode(),
-    getProjects(),
-    getAbout(),
-  ]);
+  const [{isEnabled: isDraftMode}, about] = await Promise.all([draftMode(), getAbout()]);
 
   return (
     <html lang="en" className={`${cormorant.variable} ${arimo.variable}`}>
       <body className="flex min-h-svh flex-col">
-        <SiteHeader projects={projects} about={about} />
+        <SiteHeader about={about} />
         <main className="flex-1">{children}</main>
         <SiteFooter about={about} />
         <SanityLive includeDrafts={isDraftMode} />

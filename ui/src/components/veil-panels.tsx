@@ -4,13 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {useEffect, useState} from "react";
-import {focus, type Project} from "@/content/site";
+import type {Numbered} from "@/content/data";
+import {focus} from "@/content/site";
 
 /**
- * Home hero: one colour panel per project. On hover that panel opens to show its photograph
- * while the others squash into strips. On touch screens the first tap reveals a project, the second opens it.
+ * One colour panel per project. On hover that panel opens to show its photograph.
+ * "panels" (home): side by side on desktop, the others squash into strips.
+ * "bands" (Work page): full-width rows at every size, so the list can grow.
+ * On touch screens and in the stacked mobile layout, the first tap reveals a project, the second opens it.
  */
-export function VeilPanels({projects}: {projects: Project[]}) {
+export function VeilPanels({items, layout = "panels"}: {items: Numbered[]; layout?: "panels" | "bands"}) {
   const [current, setCurrent] = useState<string | null>(null);
   const router = useRouter();
 
@@ -25,15 +28,14 @@ export function VeilPanels({projects}: {projects: Project[]}) {
 
   return (
     <section
-      id="work"
-      className="veil"
+      className={layout === "bands" ? "veil veil--bands" : "veil"}
       aria-label="Projects"
       data-active={current !== null}
       onMouseLeave={() => {
         if (!isTouch()) setCurrent(null);
       }}
     >
-      {projects.map((p, i) => {
+      {items.map(({project: p, number}, i) => {
         const href = `/work/${p.slug}`;
         const isCurrent = current === p.slug;
         return (
@@ -46,7 +48,11 @@ export function VeilPanels({projects}: {projects: Project[]}) {
             onMouseEnter={() => {
               if (!isTouch()) setCurrent(p.slug);
             }}
-            onFocus={() => setCurrent(p.slug)}
+            onFocus={(e) => {
+              // Keyboard focus only. A tap also focuses the link just before its click, and opening
+              // the panel then would make the first tap follow the link instead of revealing it.
+              if (e.currentTarget.matches(":focus-visible")) setCurrent(p.slug);
+            }}
             onBlur={() => {
               if (!isTouch()) setCurrent(null);
             }}
@@ -62,19 +68,22 @@ export function VeilPanels({projects}: {projects: Project[]}) {
               src={p.cover.src}
               alt={p.cover.alt}
               fill
-              sizes="(max-width: 760px) 100vw, 50vw"
+              sizes={layout === "bands" ? "100vw" : "(max-width: 760px) 100vw, 50vw"}
               className="veil__img"
               style={{objectPosition: focus(p.cover)}}
               loading={i < 3 ? "eager" : "lazy"}
             />
             <span className="veil__colour" style={{background: p.colour}} aria-hidden />
             <span className="veil__shade" aria-hidden />
-            <span className="veil__num">{String(i + 1).padStart(2, "0")}</span>
+            <span className="veil__num">{String(number).padStart(2, "0")}</span>
             <span className="veil__caption">
               <span className="veil__title">{p.title}</span>
               <span className="veil__roles">{p.roles}</span>
             </span>
-            <span className="veil__hint">Tap again to open →</span>
+            <span className="veil__hint" aria-hidden>
+              <span className="veil__hint-touch">Tap again to open →</span>
+              <span className="veil__hint-hover">View project →</span>
+            </span>
           </Link>
         );
       })}

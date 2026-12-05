@@ -1,13 +1,13 @@
 import {AboutLists} from "@/components/about-lists";
 import {VeilPanels} from "@/components/veil-panels";
-import {getAbout, getProjects} from "@/content/data";
+import {getAbout, getFeatured} from "@/content/data";
 
 export default async function Home() {
-  const [projects, about] = await Promise.all([getProjects(), getAbout()]);
+  const [featured, about] = await Promise.all([getFeatured(), getAbout()]);
   return (
     <>
       <h1 className="sr-only">Melissa Chai — Creative Producer</h1>
-      <VeilPanels projects={projects} />
+      <VeilPanels items={featured} />
       <section className="about" aria-labelledby="home-about">
         <h2 id="home-about" className="eyebrow">
           About

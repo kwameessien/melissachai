@@ -73,6 +73,7 @@ function toProject(doc: PROJECTS_QUERY_RESULT[number]): Project | null {
   return {
     slug: doc.slug,
     title,
+    featured: doc.featured,
     roles: doc.roles ?? "",
     tags: doc.tags ?? [],
     colour: doc.colour ?? palette.linen,
@@ -88,11 +89,25 @@ function toProject(doc: PROJECTS_QUERY_RESULT[number]): Project | null {
   };
 }
 
-/** All projects in home order. Falls back to the seed content until Sanity has projects. */
+/** All projects in order, for the Work page. Falls back to the seed content until Sanity has projects. */
 export async function getProjects(): Promise<Project[]> {
   const {data} = await cachedSanity({query: PROJECTS_QUERY, perspective: "published", stega: false});
   const projects = (data ?? []).flatMap((doc) => toProject(doc) ?? []);
   return projects.length > 0 ? projects : seedProjects;
+}
+
+/** A project with its position in the full list, which is the number it shows everywhere. */
+export type Numbered = {project: Project; number: number};
+
+/** Every project, numbered. */
+export async function getWork(): Promise<Numbered[]> {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({project, number: i + 1}));
+}
+
+/** The projects shown as panels on the home page, keeping their numbers from the full list. */
+export async function getFeatured(): Promise<Numbered[]> {
+  return (await getWork()).filter(({project}) => project.featured !== false);
 }
 
 export async function getProject(slug: string) {

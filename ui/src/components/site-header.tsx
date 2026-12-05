@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import {useEffect, useState} from "react";
-import type {About, Project} from "@/content/site";
+import type {About} from "@/content/site";
 
-export function SiteHeader({projects, about}: {projects: Project[]; about: About}) {
+export function SiteHeader({about}: {about: About}) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -18,7 +18,7 @@ export function SiteHeader({projects, about}: {projects: Project[]; about: About
   return (
     <>
       <header className="site-header">
-        <Link href="/#work" className="site-header__work link-underline justify-self-start">
+        <Link href="/work" className="site-header__work link-underline justify-self-start">
           Work
         </Link>
         <Link href="/" className="site-header__name">
@@ -52,18 +52,9 @@ export function SiteHeader({projects, about}: {projects: Project[]; about: About
             if ((e.target as HTMLElement).closest("a")) close();
           }}
         >
-          <p className="eyebrow">Work</p>
-          <ul className="mobile-menu__list">
-            {projects.map((p) => (
-              <li key={p.slug}>
-                <Link href={`/work/${p.slug}`} className="mobile-menu__item">
-                  <span className="mobile-menu__swatch" style={{background: p.colour}} aria-hidden />
-                  {p.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mobile-menu__rule" />
+          <Link href="/work" className="mobile-menu__item">
+            Work
+          </Link>
           <Link href="/about" className="mobile-menu__item">
             About
           </Link>

@@ -28,6 +28,7 @@ export const PROJECTS_QUERY = defineQuery(`
     _id,
     title,
     "slug": slug.current,
+    "featured": featured != false,
     roles,
     tags,
     colour,

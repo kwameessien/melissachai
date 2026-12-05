@@ -64,6 +64,8 @@ export type BandLink = {label: string; url: string};
 export type Project = {
   slug: string;
   title: string;
+  /** False keeps the project off the home panels. It is still listed on the Work page. */
+  featured?: boolean;
   /** Short roles shown on the home panel. */
   roles: string;
   /** Tags shown beside the title on the project page. */

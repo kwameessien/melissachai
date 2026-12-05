@@ -77,8 +77,16 @@ export const project = defineType({
       title: 'Order',
       type: 'number',
       group: 'panel',
-      description: 'Position on the home page, from left to right (1 is first).',
+      description: 'Position on the home page and the Work page (1 is first).',
       validation: (rule) => rule.required().integer().min(1),
+    }),
+    defineField({
+      name: 'featured',
+      title: 'Show on homepage',
+      type: 'boolean',
+      group: 'panel',
+      description: 'On: the project gets a panel on the home page. Every project is listed on the Work page either way.',
+      initialValue: true,
     }),
     defineField({
       name: 'roles',
