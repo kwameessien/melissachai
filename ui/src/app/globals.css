@@ -585,6 +585,10 @@ a {
   grid-template-columns: 1fr 1fr;
   margin-top: 140px;
 }
+/* After sub-project bands, Previous / Next sits directly beneath the last band. */
+.bands + .prev-next {
+  margin-top: 0;
+}
 .prev-next__panel {
   position: relative;
   height: 360px;
