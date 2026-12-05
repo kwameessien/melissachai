@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {focus, type Project} from "@/content/site";
 
 /**
@@ -13,6 +13,11 @@ import {focus, type Project} from "@/content/site";
 export function VeilPanels({projects}: {projects: Project[]}) {
   const [current, setCurrent] = useState<string | null>(null);
   const router = useRouter();
+
+  // With cacheComponents, Next keeps this page's state while another route is shown and restores
+  // it on Back. Effects are torn down when the page is hidden, so close any open panel then;
+  // otherwise the project just visited is still open on return, without a hover.
+  useEffect(() => () => setCurrent(null), []);
 
   // Two-tap behaviour applies on touch screens and whenever the stacked (mobile) layout is shown.
   const isTouch = () =>
