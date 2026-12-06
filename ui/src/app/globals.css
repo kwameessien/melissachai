@@ -226,86 +226,13 @@ a {
   .veil__caption {
     animation: veil-caption-flat 500ms var(--ease) 150ms both;
   }
-  .veil:not(.veil--bands)[data-active="true"] .veil__panel:not([data-current="true"]) .veil__caption {
+  .veil[data-active="true"] .veil__panel:not([data-current="true"]) .veil__caption {
     right: auto;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     white-space: nowrap;
     gap: 0.25rem;
     animation-name: veil-caption-spine;
-  }
-}
-/* Work page on desktop: full-width rows. The hovered row opens to show its photograph,
-   with the title and roles stacked at the bottom and a prompt to open the project. */
-@media (min-width: 761px) {
-  .veil--bands {
-    flex-direction: column;
-    height: auto;
-  }
-  .veil--bands .veil__panel {
-    flex: none;
-    height: 9.25rem;
-    transition: height 700ms var(--ease);
-  }
-  .veil--bands .veil__panel[data-current="true"] {
-    height: 32.5rem;
-  }
-  .veil--bands .veil__shade {
-    height: 17.5rem;
-    background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.6));
-  }
-  .veil--bands .veil__caption {
-    left: 1.5rem;
-    right: 12rem;
-    bottom: 2.75rem;
-    flex-direction: row;
-    align-items: baseline;
-    gap: 1.25rem;
-  }
-  .veil--bands .veil__title {
-    font-size: 3rem;
-  }
-  .veil--bands .veil__roles {
-    font-size: 1.125rem;
-  }
-  .veil--bands .veil__panel[data-current="true"] .veil__caption {
-    bottom: 1.75rem;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
-    animation-name: veil-caption-spine;
-  }
-  .veil--bands .veil__panel[data-current="true"] .veil__title {
-    font-style: italic;
-    font-weight: 300;
-  }
-  .veil--bands .veil__num,
-  .veil--bands .veil__hint {
-    top: auto;
-    left: auto;
-    bottom: 3.25rem;
-    transition:
-      bottom 700ms var(--ease),
-      opacity 400ms var(--ease);
-  }
-  .veil--bands .veil__num {
-    right: 1.5rem;
-  }
-  .veil--bands .veil__hint {
-    display: block;
-    position: absolute;
-    right: 4.5rem;
-    font-size: 1.125rem;
-    font-style: italic;
-    color: var(--paper);
-    opacity: 0;
-  }
-  .veil--bands .veil__panel[data-current="true"] .veil__num,
-  .veil--bands .veil__panel[data-current="true"] .veil__hint {
-    bottom: 1.875rem;
-  }
-  .veil--bands .veil__panel[data-current="true"] .veil__hint {
-    opacity: 0.85;
   }
 }
 /* The hint says "Tap again" wherever the first tap only reveals the photo. */

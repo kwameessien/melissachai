@@ -14,14 +14,14 @@ export type Band = {title: string; colour: string; tone: Tone; image: Img; href?
  * own links (e.g. Instagram posts) sit on its right; on a band that is itself a link they sit beside it,
  * since links can't nest.
  */
-export function SubProjectBands({label, bands}: {label: string; bands: Band[]}) {
+export function SubProjectBands({label, bands, showLabel = true}: {label: string; bands: Band[]; showLabel?: boolean}) {
   const [current, setCurrent] = useState<number | null>(null);
   const router = useRouter();
   const isTouch = () => typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
 
   return (
     <section className="bands" aria-label={label}>
-      <p className="eyebrow bands__label">{label}</p>
+      {showLabel ? <p className="eyebrow bands__label">{label}</p> : null}
       <ul>
         {bands.map((b, i) => {
           const isCurrent = current === i;

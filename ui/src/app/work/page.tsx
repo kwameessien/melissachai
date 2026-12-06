@@ -1,5 +1,5 @@
 import type {Metadata} from "next";
-import {VeilPanels} from "@/components/veil-panels";
+import {SubProjectBands} from "@/components/sub-project-bands";
 import {getWork} from "@/content/data";
 
 export const metadata: Metadata = {
@@ -16,7 +16,17 @@ export default async function WorkPage() {
           {String(work.length).padStart(2, "0")} {work.length === 1 ? "project" : "projects"}
         </p>
       </header>
-      <VeilPanels items={work} layout="bands" />
+      <SubProjectBands
+        label="Projects"
+        showLabel={false}
+        bands={work.map(({project: p}) => ({
+          title: p.title,
+          colour: p.colour,
+          tone: p.tone,
+          image: p.cover,
+          href: `/work/${p.slug}`,
+        }))}
+      />
     </>
   );
 }

@@ -9,11 +9,10 @@ import {focus} from "@/content/site";
 
 /**
  * One colour panel per project. On hover that panel opens to show its photograph.
- * "panels" (home): side by side on desktop, the others squash into strips.
- * "bands" (Work page): full-width rows at every size, so the list can grow.
+ * Side by side on desktop, the others squash into strips.
  * On touch screens and in the stacked mobile layout, the first tap reveals a project, the second opens it.
  */
-export function VeilPanels({items, layout = "panels"}: {items: Numbered[]; layout?: "panels" | "bands"}) {
+export function VeilPanels({items}: {items: Numbered[]}) {
   const [current, setCurrent] = useState<string | null>(null);
   const router = useRouter();
 
@@ -28,7 +27,7 @@ export function VeilPanels({items, layout = "panels"}: {items: Numbered[]; layou
 
   return (
     <section
-      className={layout === "bands" ? "veil veil--bands" : "veil"}
+      className="veil"
       aria-label="Projects"
       data-active={current !== null}
       onMouseLeave={() => {
@@ -68,7 +67,7 @@ export function VeilPanels({items, layout = "panels"}: {items: Numbered[]; layou
               src={p.cover.src}
               alt={p.cover.alt}
               fill
-              sizes={layout === "bands" ? "100vw" : "(max-width: 760px) 100vw, 50vw"}
+              sizes="(max-width: 760px) 100vw, 50vw"
               className="veil__img"
               style={{objectPosition: focus(p.cover)}}
               loading={i < 3 ? "eager" : "lazy"}
